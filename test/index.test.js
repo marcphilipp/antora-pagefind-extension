@@ -8,20 +8,20 @@ const { register } = require('..')
 const page = (component, version, attributes, body = '<article class="doc"><h1>Hello</h1><p>searchable text</p></article>') => ({
   src: { component, version },
   out: { path: `${component}/index.html` },
-  pub: { url: `/${component}/index.html` },
+  pub: { url: `/${component}/${version}/index.html` },
   asciidoc: { attributes },
   contents: Buffer.from(`<html lang="en"><body><nav>skip me</nav>${body}</body></html>`),
 })
 
-const publish = async (pages) => {
+const publish = async (pages, latest = {}, config = {}) => {
   const handlers = {}
-  register.call({ getLogger: () => ({ info: () => {} }), on: (name, fn) => (handlers[name] = fn) }, { config: {} })
+  register.call({ getLogger: () => ({ info: () => {} }), on: (name, fn) => (handlers[name] = fn) }, { config })
   const files = []
   await handlers.beforePublish({
     playbook: { env: {} },
     contentCatalog: {
       getPages: (filter) => pages.filter(filter),
-      getComponent: (name) => ({ title: name }),
+      getComponent: (name) => ({ title: name, latest: { version: latest[name] } }),
       getComponentVersion: (_, version) => ({ displayVersion: version }),
     },
     siteCatalog: { addFile: (file) => files.push(file) },
@@ -49,6 +49,33 @@ test('appends the filter values that vary to the page titles', async () => {
   // nothing varies, or the page has no doctitle: Pagefind derives the title from the heading
   assert.deepEqual(await titles([titled('core', '1.0', 'One')]), ['Hello'])
   assert.deepEqual(await titles([page('core', '1.0'), titled('db', '2.0', 'Two')]), ['Hello', 'Two — db 2.0'])
+})
+
+test('marks the pages of the latest version of each component if enabled', async () => {
+  const versions = async (pages, latest, config = { latestVersionFilter: true }) =>
+    fragments(await publish(pages, latest, config)).map((it) => [it.filters.Component[0], ...(it.filters.Version || []).sort()].join(' ')).sort()
+  const latest = { core: '2.0', db: '1.0', joda: '' }
+  assert.deepEqual(await versions([page('core', '1.0'), page('core', '2.0'), page('db', '1.0'), page('joda', '')], latest), [
+    'core 1.0',
+    'core 2.0 latest',
+    'db 1.0 latest',
+    'joda latest',
+  ])
+  assert.deepEqual(await versions([page('core', '1.0'), page('core', '2.0'), page('joda', '')], latest, {}), [
+    'core 1.0',
+    'core 2.0',
+    'joda',
+  ])
+  await assert.rejects(publish([], {}, { latestVersionFilter: 'yes' }), /latestVersionFilter must be true or false/)
+  // there is no version to choose from, so the Version filter is omitted altogether
+  assert.deepEqual(await versions([page('core', '1.0'), page('db', '1.0'), page('joda', '')], { core: '1.0', db: '1.0', joda: '' }), [
+    'core',
+    'db',
+    'joda',
+  ])
+  // the partial selects the value by name
+  const partial = require('node:fs').readFileSync(require.resolve('../data/partials/search-scripts.hbs'), 'utf8')
+  assert.match(partial, /defaults\.Version = \['latest'\]/)
 })
 
 test('omits filters that have a single value', async () => {

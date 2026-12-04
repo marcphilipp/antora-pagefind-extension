@@ -29,9 +29,13 @@ antora:
       excerpt_length: 60 # words per excerpt, Pagefind defaults to 30
       excerpt_lines: 3 # lines shown per excerpt before it is cut off, Pagefind defaults to 1
       max_sub_results: 5 # matching sections shown per page, Pagefind defaults to 3
+      latest_version_filter: true # see below, defaults to false
 ```
 
-They have no effect if the UI provides its own `search-scripts` partial.
+With `latest_version_filter`, the version filter gets an additional `latest` value that matches the pages of the latest version of every component, including unversioned components.
+A page that is not indexed itself, such as a `noindex` home page, then searches those pages by default instead of the whole site.
+
+Apart from the `latest` value in the index, they have no effect if the UI provides its own `search-scripts` partial.
 
 ## Excluding pages
 
@@ -50,7 +54,7 @@ asciidoc:
 - Tags every page with its component title and version so that results can be filtered by them. A filter that would have a single value for the whole site is omitted.
 - Appends the remaining filter values to the title of every search result, for example "Release Notes — AssertJ Core 3.27".
 - Replaces the search box of the UI (`#search-field`) with the search modal of Pagefind's Component UI. Results link to the matching sections of a page.
-- Searches the component version of the current page by default. Both filters can be cleared in the modal to search the whole site, and selecting several values of a filter searches all of them. A page that is not indexed itself, such as a `noindex` home page, searches the whole site right away.
+- Searches the component version of the current page by default. Both filters can be cleared in the modal to search the whole site, and selecting several values of a filter searches all of them. A page that is not indexed itself, such as a `noindex` home page, searches the whole site right away, unless `latest_version_filter` is set.
 
 To use a different search UI, add a `partials/search-scripts.hbs` file to your UI bundle or supplemental UI; the extension then leaves it alone.
 

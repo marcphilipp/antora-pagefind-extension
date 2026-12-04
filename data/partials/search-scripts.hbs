@@ -52,6 +52,7 @@ pagefind-modal .pf-result-excerpt, pagefind-modal .pf-heading-excerpt {
 
   // Search the component version of the current page by default. That is only known to be possible once
   // the index has loaded: a filter may be missing or lack the value, for example if the page is not indexed.
+  // Such a page, typically the home page, searches the latest version of every component instead.
   var initialized
   instance.on('filters', function (filters) {
     if (initialized) return
@@ -60,6 +61,7 @@ pagefind-modal .pf-result-excerpt, pagefind-modal .pf-heading-excerpt {
     Object.keys(current).forEach(function (name) {
       if (current[name] && filters.total[name] && current[name] in filters.total[name]) defaults[name] = [current[name]]
     })
+    if (!Object.keys(defaults).length && filters.total.Version && 'latest' in filters.total.Version) defaults.Version = ['latest']
     // also repeats a search that was started while the index was still loading and so did not use the defaults
     if (Object.keys(defaults).length) instance.triggerFilters(defaults)
   })
