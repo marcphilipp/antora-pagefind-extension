@@ -7,7 +7,7 @@ Adds [Pagefind](https://pagefind.app) search to an [Antora](https://antora.org) 
 Install a [tagged release](https://github.com/marcphilipp/antora-pagefind-extension/tags) into your playbook project:
 
 ```console
-$ npm i github:marcphilipp/antora-pagefind-extension#<tag>
+$ npm install github:marcphilipp/antora-pagefind-extension#<tag>
 ```
 
 To let npm pick the latest matching tag, use a semver range instead of a tag, for example `#semver:*` for the latest release.
@@ -64,7 +64,37 @@ To use a different search UI, add a `partials/search-scripts.hbs` file to your U
 
 - Antora 3
 - A UI that follows the conventions of the Antora default UI: it renders an element with the ID `search-field` and includes the `search-scripts` partial if `env.SITE_SEARCH_PROVIDER` is set.
-- The site must be served via HTTP; search does not work from `file://` URLs.
+- The site must be served via HTTP, see below.
+
+## Local preview
+
+Unlike Lunr, which embeds its index in a script, Pagefind fetches its index on demand, so search does not work if the site is opened from the file system via a `file://` URL.
+To preview the site locally, serve the output directory with any static HTTP server, for example [http-server](https://www.npmjs.com/package/http-server):
+
+```console
+$ npx http-server build/site -a localhost -c-1 --port 8080
+```
+
+Then open <http://localhost:8080>.
+The `-c-1` option disables caching so that a rebuilt site shows up on reload.
+
+To make this part of your playbook project, install http-server as a dev dependency:
+
+```console
+$ npm install --save-dev http-server
+```
+
+Then add a script to your `package.json`:
+
+```json
+{
+  "scripts": {
+    "serve": "http-server build/site -a localhost -c-1 --port 8080"
+  }
+}
+```
+
+Now `npm run serve` serves the site.
 
 ## Development
 
