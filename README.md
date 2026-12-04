@@ -4,11 +4,13 @@ Adds [Pagefind](https://pagefind.app) search to an [Antora](https://antora.org) 
 
 ## Usage
 
-Install it into your playbook project, pinned to a commit:
+Install a [tagged release](https://github.com/marcphilipp/antora-pagefind-extension/tags) into your playbook project:
 
 ```console
-$ npm i github:<owner>/antora-pagefind-extension#<commit-sha>
+$ npm i github:marcphilipp/antora-pagefind-extension#<tag>
 ```
+
+To let npm pick the latest matching tag, use a semver range instead of a tag, for example `#semver:*` for the latest release.
 
 Register it in your playbook:
 
