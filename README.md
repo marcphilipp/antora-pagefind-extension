@@ -32,12 +32,24 @@ antora:
       excerpt_lines: 3 # lines shown per excerpt before it is cut off, Pagefind defaults to 1
       max_sub_results: 5 # matching sections shown per page, Pagefind defaults to 3
       latest_version_filter: true # see below, defaults to false
+      language: de # see below, defaults to the language of each page
+      component_filter_name: Komponente # defaults to Component
+      version_filter_name: Ausgabe # defaults to Version
+      latest_version_name: aktuell # defaults to latest
 ```
 
 With `latest_version_filter`, the version filter gets an additional `latest` value that matches the pages of the latest version of every component, including unversioned components.
 A page that is not indexed itself, such as a `noindex` home page, then searches those pages by default instead of the whole site.
 
-Apart from the `latest` value in the index, they have no effect if the UI provides its own `search-scripts` partial.
+### Localization
+
+Pagefind ships [translations](https://github.com/Pagefind/pagefind/tree/main/pagefind_ui/translations) of its UI and picks the one that matches the `lang` attribute of the page, which the Antora default UI hardcodes to `en`.
+The `language` option overrides it for the search UI and also makes Pagefind index all pages in that language, which affects word stemming.
+
+The names of the two filters and the `latest` value are stored in the index, so they are the same on all pages of the site.
+Set `component_filter_name`, `version_filter_name`, and `latest_version_name` to translate them.
+
+Apart from what is stored in the index, the options have no effect if the UI provides its own `search-scripts` partial.
 
 ## Excluding pages
 

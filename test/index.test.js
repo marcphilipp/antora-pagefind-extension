@@ -73,9 +73,29 @@ test('marks the pages of the latest version of each component if enabled', async
     'db',
     'joda',
   ])
-  // the partial selects the value by name
-  const partial = require('node:fs').readFileSync(require.resolve('../data/partials/search-scripts.hbs'), 'utf8')
-  assert.match(partial, /defaults\.Version = \['latest'\]/)
+})
+
+test('renames the filters and the latest value', async () => {
+  const pages = [page('core', '1.0'), page('core', '2.0'), page('db', '1.0')]
+  const config = { latestVersionFilter: true, componentFilterName: 'Komponente', versionFilterName: 'Ausgabe', latestVersionName: 'aktuell' }
+  const files = await publish(pages, { core: '2.0', db: '1.0' }, config)
+  assert.deepEqual(fragments(files).map((it) => [it.filters.Komponente[0], ...it.filters.Ausgabe.sort()].join(' ')).sort(), [
+    'core 1.0',
+    'core 2.0 aktuell',
+    'db 1.0 aktuell',
+  ])
+  for (const invalid of ['', ' ', 'a[b]', 'a:b', 'a,b', 1]) {
+    for (const name of ['componentFilterName', 'versionFilterName', 'latestVersionName']) {
+      await assert.rejects(publish([], {}, { [name]: invalid }), new RegExp(`${name} must be a non-empty string`))
+    }
+  }
+})
+
+test('indexes the pages in the configured language', async () => {
+  const languages = async (config) => Object.keys(JSON.parse((await publish([page('core', '1.0')], {}, config)).find((it) => it.out.path === 'pagefind/pagefind-entry.json').contents).languages)
+  assert.deepEqual(await languages({}), ['en'])
+  assert.deepEqual(await languages({ language: 'de' }), ['de'])
+  for (const invalid of ['', 'de"', 1]) await assert.rejects(publish([], {}, { language: invalid }), /language must be a language tag/)
 })
 
 test('omits filters that have a single value', async () => {
@@ -145,7 +165,7 @@ test('registers the search UI and publishes a Pagefind bundle', async () => {
   assert.equal(elements.length, 11)
   const attributes = partial.match(/(?<= )(excerpt-length|max-sub-results)(?==)/g)
   assert.equal(attributes.length, 2)
-  for (const used of [...elements, ...attributes].map((it) => `"${it}"`).concat('PagefindComponents', 'getInstanceManager', '__search__(', 'triggerFilters(')) {
+  for (const used of [...elements, ...attributes].map((it) => `"${it}"`).concat('PagefindComponents', 'getInstanceManager', '__search__(', 'triggerFilters(', 'setLanguage(', 'translate(', 'set placeholder(')) {
     assert.ok(ui.includes(used), `Component UI lacks ${used}`)
   }
 })
@@ -170,9 +190,21 @@ test('passes the UI options to the partial', () => {
     handlers.uiLoaded({ playbook, uiCatalog: { findByType: () => [], addFile: () => {} } })
     return playbook.env
   }
-  assert.deepEqual(run({}), { SITE_SEARCH_PROVIDER: 'pagefind' })
+  const names = {
+    SITE_SEARCH_COMPONENT_FILTER_NAME: 'Component',
+    SITE_SEARCH_VERSION_FILTER_NAME: 'Version',
+    SITE_SEARCH_LATEST_VERSION_NAME: 'latest',
+  }
+  assert.deepEqual(run({}), { SITE_SEARCH_PROVIDER: 'pagefind', ...names })
+  assert.deepEqual(run({ language: 'pt-BR', componentFilterName: 'Componente' }), {
+    SITE_SEARCH_PROVIDER: 'pagefind',
+    ...names,
+    SITE_SEARCH_COMPONENT_FILTER_NAME: 'Componente',
+    SITE_SEARCH_LANGUAGE: 'pt-BR',
+  })
   assert.deepEqual(run({ excerptLength: 60, excerptLines: 3, maxSubResults: 5 }), {
     SITE_SEARCH_PROVIDER: 'pagefind',
+    ...names,
     SITE_SEARCH_EXCERPT_LENGTH: 60,
     SITE_SEARCH_EXCERPT_LINES: 3,
     SITE_SEARCH_MAX_SUB_RESULTS: 5,

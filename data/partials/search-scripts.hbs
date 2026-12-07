@@ -13,7 +13,7 @@ pagefind-modal .pf-result-excerpt, pagefind-modal .pf-heading-excerpt {
 }
 {{/if}}
 </style>
-<script id="pagefind-ui-script" src="{{{siteRootPath}}}/pagefind/pagefind-component-ui.js" data-component="{{page.component.title}}" data-version="{{#if page.version}}{{page.componentVersion.displayVersion}}{{/if}}"></script>
+<script id="pagefind-ui-script" src="{{{siteRootPath}}}/pagefind/pagefind-component-ui.js" data-component="{{page.component.title}}" data-version="{{#if page.version}}{{page.componentVersion.displayVersion}}{{/if}}" data-component-filter="{{env.SITE_SEARCH_COMPONENT_FILTER_NAME}}" data-version-filter="{{env.SITE_SEARCH_VERSION_FILTER_NAME}}" data-latest="{{env.SITE_SEARCH_LATEST_VERSION_NAME}}" data-language="{{env.SITE_SEARCH_LANGUAGE}}"></script>
 <script>
 ;(function () {
   var field = document.getElementById('search-field')
@@ -23,7 +23,7 @@ pagefind-modal .pf-result-excerpt, pagefind-modal .pf-heading-excerpt {
   var bundlePath = new URL('.', script.src).pathname
   field.innerHTML =
     '<pagefind-config bundle-path="' + bundlePath + '"{{#if env.SITE_SEARCH_EXCERPT_LENGTH}} excerpt-length="{{env.SITE_SEARCH_EXCERPT_LENGTH}}"{{/if}}></pagefind-config>' +
-    '<pagefind-modal-trigger placeholder="Search" style="display: block"></pagefind-modal-trigger>' +
+    '<pagefind-modal-trigger style="display: block"></pagefind-modal-trigger>' +
     '<pagefind-modal>' +
     '<pagefind-modal-header><pagefind-input></pagefind-input></pagefind-modal-header>' +
     '<pagefind-modal-body>' +
@@ -36,7 +36,15 @@ pagefind-modal .pf-result-excerpt, pagefind-modal .pf-heading-excerpt {
     '</pagefind-modal>'
 
   var instance = window.PagefindComponents.getInstanceManager().getInstance()
-  var current = { Component: script.dataset.component, Version: script.dataset.version }
+  // without a configured language, Pagefind uses the lang attribute of the page
+  instance.setLanguage(script.dataset.language)
+  // the trigger would otherwise show the lowercase keyboard hint
+  field.querySelector('pagefind-modal-trigger').placeholder = instance.translate('placeholder')
+  var versionFilter = script.dataset.versionFilter
+  var latest = script.dataset.latest
+  var current = {}
+  current[script.dataset.componentFilter] = script.dataset.component
+  current[versionFilter] = script.dataset.version
 
   // Pagefind requires a page to match all selected values of a filter, but a page only has a single component
   // and version, so selecting several would never match. The filter components only understand arrays, though.
@@ -61,7 +69,7 @@ pagefind-modal .pf-result-excerpt, pagefind-modal .pf-heading-excerpt {
     Object.keys(current).forEach(function (name) {
       if (current[name] && filters.total[name] && current[name] in filters.total[name]) defaults[name] = [current[name]]
     })
-    if (!Object.keys(defaults).length && filters.total.Version && 'latest' in filters.total.Version) defaults.Version = ['latest']
+    if (!Object.keys(defaults).length && filters.total[versionFilter] && latest in filters.total[versionFilter]) defaults[versionFilter] = [latest]
     // also repeats a search that was started while the index was still loading and so did not use the defaults
     if (Object.keys(defaults).length) instance.triggerFilters(defaults)
   })
