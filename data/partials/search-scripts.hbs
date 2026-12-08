@@ -13,7 +13,7 @@ pagefind-modal .pf-result-excerpt, pagefind-modal .pf-heading-excerpt {
 }
 {{/if}}
 </style>
-<script id="pagefind-ui-script" src="{{{siteRootPath}}}/pagefind/pagefind-component-ui.js" data-component="{{page.component.title}}" data-version="{{#if page.version}}{{page.componentVersion.displayVersion}}{{/if}}" data-component-filter="{{env.SITE_SEARCH_COMPONENT_FILTER_NAME}}" data-version-filter="{{env.SITE_SEARCH_VERSION_FILTER_NAME}}" data-latest="{{env.SITE_SEARCH_LATEST_VERSION_NAME}}" data-language="{{env.SITE_SEARCH_LANGUAGE}}"></script>
+<script id="pagefind-ui-script" src="{{{siteRootPath}}}/pagefind/pagefind-component-ui.js" data-component="{{page.component.title}}" data-version="{{#if page.version}}{{page.componentVersion.displayVersion}}{{/if}}" data-component-filter="{{env.SITE_SEARCH_COMPONENT_FILTER_NAME}}" data-version-filter="{{env.SITE_SEARCH_VERSION_FILTER_NAME}}" data-latest="{{env.SITE_SEARCH_LATEST_VERSION_NAME}}"></script>
 <script>
 ;(function () {
   var field = document.getElementById('search-field')
@@ -22,7 +22,7 @@ pagefind-modal .pf-result-excerpt, pagefind-modal .pf-heading-excerpt {
   var script = document.getElementById('pagefind-ui-script')
   var bundlePath = new URL('.', script.src).pathname
   field.innerHTML =
-    '<pagefind-config bundle-path="' + bundlePath + '"{{#if env.SITE_SEARCH_EXCERPT_LENGTH}} excerpt-length="{{env.SITE_SEARCH_EXCERPT_LENGTH}}"{{/if}}></pagefind-config>' +
+    '<pagefind-config bundle-path="' + bundlePath + '"{{#if env.SITE_SEARCH_EXCERPT_LENGTH}} excerpt-length="{{env.SITE_SEARCH_EXCERPT_LENGTH}}"{{/if}}{{#if env.SITE_SEARCH_LANGUAGE}} lang="{{env.SITE_SEARCH_LANGUAGE}}"{{/if}}></pagefind-config>' +
     '<pagefind-modal-trigger style="display: block"></pagefind-modal-trigger>' +
     '<pagefind-modal>' +
     '<pagefind-modal-header><pagefind-input></pagefind-input></pagefind-modal-header>' +
@@ -36,9 +36,8 @@ pagefind-modal .pf-result-excerpt, pagefind-modal .pf-heading-excerpt {
     '</pagefind-modal>'
 
   var instance = window.PagefindComponents.getInstanceManager().getInstance()
-  // without a configured language, Pagefind uses the lang attribute of the page
-  instance.setLanguage(script.dataset.language)
-  // the trigger would otherwise show the lowercase keyboard hint
+  // The trigger would otherwise show the lowercase keyboard hint. The language is set via pagefind-config rather than
+  // setLanguage because changing it once the modal is rendered nests its dialog in a new one that shows nothing.
   field.querySelector('pagefind-modal-trigger').placeholder = instance.translate('placeholder')
   var versionFilter = script.dataset.versionFilter
   var latest = script.dataset.latest

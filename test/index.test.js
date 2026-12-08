@@ -163,9 +163,9 @@ test('registers the search UI and publishes a Pagefind bundle', async () => {
   const partial = uiFiles[0].contents.toString()
   const elements = [...new Set(partial.match(/(?<=<)pagefind-[a-z-]+/g))]
   assert.equal(elements.length, 11)
-  const attributes = partial.match(/(?<= )(excerpt-length|max-sub-results)(?==)/g)
-  assert.equal(attributes.length, 2)
-  for (const used of [...elements, ...attributes].map((it) => `"${it}"`).concat('PagefindComponents', 'getInstanceManager', '__search__(', 'triggerFilters(', 'setLanguage(', 'translate(', 'set placeholder(')) {
+  const attributes = partial.match(/(?<= )(excerpt-length|max-sub-results|lang)(?==)/g)
+  assert.equal(attributes.length, 3)
+  for (const used of [...elements, ...attributes].map((it) => `"${it}"`).concat('PagefindComponents', 'getInstanceManager', '__search__(', 'triggerFilters(', 'translate(', 'set placeholder(')) {
     assert.ok(ui.includes(used), `Component UI lacks ${used}`)
   }
 })
