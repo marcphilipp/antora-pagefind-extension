@@ -37,7 +37,11 @@ antora:
       component_filter_name: Komponente # defaults to Component
       version_filter_name: Ausgabe # defaults to Version
       latest_version_name: aktuell # defaults to latest
+      shortcut: ctrl+shift+f # opens the search, see below, Pagefind defaults to mod+k
 ```
+
+The `shortcut` is passed as is to the [`shortcut` attribute of Pagefind's modal trigger](https://pagefind.app/docs/components/modal-trigger/), which documents its syntax.
+The modifiers must match exactly, so a key that needs Shift on some keyboard layouts, such as `/`, does not work on all of them.
 
 With `latest_version_filter`, the version filter gets an additional `latest` value that matches the pages of the latest version of every component, including unversioned components.
 A page that is not indexed itself, such as a `noindex` home page, then searches those pages by default instead of the whole site.

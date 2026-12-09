@@ -13,7 +13,7 @@ pagefind-modal .pf-result-excerpt, pagefind-modal .pf-heading-excerpt {
 }
 {{/if}}
 </style>
-<script id="pagefind-ui-script" src="{{{siteRootPath}}}/pagefind/pagefind-component-ui.js" data-component="{{#if env.SITE_SEARCH_CURRENT_PAGE_FILTER}}{{page.component.title}}{{/if}}" data-version="{{#if env.SITE_SEARCH_CURRENT_PAGE_FILTER}}{{#if page.version}}{{page.componentVersion.displayVersion}}{{/if}}{{/if}}" data-component-filter="{{env.SITE_SEARCH_COMPONENT_FILTER_NAME}}" data-version-filter="{{env.SITE_SEARCH_VERSION_FILTER_NAME}}" data-latest="{{env.SITE_SEARCH_LATEST_VERSION_NAME}}"></script>
+<script id="pagefind-ui-script" src="{{{siteRootPath}}}/pagefind/pagefind-component-ui.js" data-component="{{#if env.SITE_SEARCH_CURRENT_PAGE_FILTER}}{{page.component.title}}{{/if}}" data-version="{{#if env.SITE_SEARCH_CURRENT_PAGE_FILTER}}{{#if page.version}}{{page.componentVersion.displayVersion}}{{/if}}{{/if}}" data-component-filter="{{env.SITE_SEARCH_COMPONENT_FILTER_NAME}}" data-version-filter="{{env.SITE_SEARCH_VERSION_FILTER_NAME}}" data-latest="{{env.SITE_SEARCH_LATEST_VERSION_NAME}}" data-shortcut="{{env.SITE_SEARCH_SHORTCUT}}"></script>
 <script>
 ;(function () {
   var field = document.getElementById('search-field')
@@ -38,7 +38,9 @@ pagefind-modal .pf-result-excerpt, pagefind-modal .pf-heading-excerpt {
   var instance = window.PagefindComponents.getInstanceManager().getInstance()
   // The trigger would otherwise show the lowercase keyboard hint. The language is set via pagefind-config rather than
   // setLanguage because changing it once the modal is rendered nests its dialog in a new one that shows nothing.
-  field.querySelector('pagefind-modal-trigger').placeholder = instance.translate('placeholder')
+  var trigger = field.querySelector('pagefind-modal-trigger')
+  trigger.placeholder = instance.translate('placeholder')
+  if (script.dataset.shortcut) trigger.setAttribute('shortcut', script.dataset.shortcut)
   var versionFilter = script.dataset.versionFilter
   var latest = script.dataset.latest
   var current = {}

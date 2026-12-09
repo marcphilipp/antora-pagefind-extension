@@ -213,6 +213,7 @@ test('passes the UI options to the partial', () => {
     SITE_SEARCH_EXCERPT_LINES: 3,
     SITE_SEARCH_MAX_SUB_RESULTS: 5,
   })
+  assert.equal(run({ shortcut: 'ctrl+shift+f' }).SITE_SEARCH_SHORTCUT, 'ctrl+shift+f')
   for (const invalid of [0, -1, 1.5, '60"', true]) {
     assert.throws(() => run({ excerptLength: invalid }), /excerptLength must be a positive integer/)
     assert.throws(() => run({ excerptLines: invalid }), /excerptLines must be a positive integer/)
