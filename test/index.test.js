@@ -194,8 +194,12 @@ test('passes the UI options to the partial', () => {
     SITE_SEARCH_COMPONENT_FILTER_NAME: 'Component',
     SITE_SEARCH_VERSION_FILTER_NAME: 'Version',
     SITE_SEARCH_LATEST_VERSION_NAME: 'latest',
+    SITE_SEARCH_CURRENT_PAGE_FILTER: 'true',
   }
   assert.deepEqual(run({}), { SITE_SEARCH_PROVIDER: 'pagefind', ...names })
+  // absent rather than false: the real playbook.env is process.env, which stringifies its values
+  assert.ok(!('SITE_SEARCH_CURRENT_PAGE_FILTER' in run({ currentPageFilter: false })))
+  assert.throws(() => run({ currentPageFilter: 'no' }), /currentPageFilter must be true or false/)
   assert.deepEqual(run({ language: 'pt-BR', componentFilterName: 'Componente' }), {
     SITE_SEARCH_PROVIDER: 'pagefind',
     ...names,
